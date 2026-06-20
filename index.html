@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulacro Examen – Neurociencias y Educación</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a203c 0%, #9b7828 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: url('fnd.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+            padding: 30px 35px;
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 26px;
+            color: #2e7d32;
+            border-bottom: 3px solid #2e7d32;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 16px;
+            font-weight: 400;
+            color: #ebf0f3;
+        }
+        .progress-bar {
+            background: #e3e9f2;
+            border-radius: 40px;
+            height: 8px;
+            width: 100%;
+            margin: 10px 0 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #2e7d32;
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            background: #f8faff;
+            padding: 12px 18px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+            border: 1px solid #dde3ea;
+        }
+        .stats span {
+            font-weight: 600;
+        }
+        .stats .aciertos { color: #1b5e20; }
+        .stats .fallos { color: #b71c1c; }
+        .stats .porcentaje { color: #2e7d32; }
+        .question-header {
+            font-size: 14px;
+            color: #37474f;
+            background: #e8f0e8;
+            padding: 8px 16px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        .question-text {
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: 500;
+            color: #0d1b2a;
+            margin-bottom: 24px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .option {
+            background: #f9fbfd;
+            border: 2px solid #dde3ea;
+            border-radius: 16px;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option:hover {
+            background: #eef3fc;
+            border-color: #90a4ae;
+        }
+        .option.selected {
+            border-color: #2e7d32;
+            background: #e8f5e9;
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+        }
+        .option.correct {
+            border-color: #1b5e20;
+            background: #e8f5e9;
+        }
+        .option.wrong {
+            border-color: #b71c1c;
+            background: #ffebee;
+        }
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .option .letter {
+            font-weight: 700;
+            color: #2e7d32;
+            background: #dbe4d0;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .option.selected .letter {
+            background: #2e7d32;
+            color: white;
+        }
+        .feedback {
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin: 16px 0 20px 0;
+            font-weight: 500;
+            display: none;
+        }
+        .feedback.acierto {
+            display: block;
+            background: #e8f5e9;
+            border-left: 6px solid #1b5e20;
+            color: #1b5e20;
+        }
+        .feedback.fallo {
+            display: block;
+            background: #ffebee;
+            border-left: 6px solid #b71c1c;
+            color: #b71c1c;
+        }
+        .feedback .correct-answer {
+            font-weight: 400;
+            margin-top: 6px;
+            color: #1b5e20;
+        }
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+        .btn {
+            background: white;
+            border: 2px solid #dde3ea;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #2e7d32;
+            border-color: #2e7d32;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1b5e20;
+            transform: scale(1.02);
+        }
+        .btn-primary:disabled {
+            background: #90a4ae;
+            border-color: #90a4ae;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-outline {
+            background: transparent;
+            border-color: #90a4ae;
+        }
+        .btn-outline:hover {
+            background: #eef2f7;
+        }
+        .btn-success {
+            background: #1b5e20;
+            border-color: #1b5e20;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #144d18;
+        }
+        .btn-danger {
+            background: #b71c1c;
+            border-color: #b71c1c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #8f1414;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .result-summary {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .result-summary h2 {
+            font-size: 28px;
+            color: #2e7d32;
+            margin-bottom: 16px;
+        }
+        .result-summary .big-number {
+            font-size: 56px;
+            font-weight: 700;
+        }
+        .result-summary .big-number.aciertos {
+            color: #1b5e20;
+        }
+        .result-summary .big-number.fallos {
+            color: #b71c1c;
+        }
+        .result-summary .detail {
+            font-size: 18px;
+            color: #37474f;
+            margin: 8px 0;
+        }
+        .copyright {
+            text-align: center;
+            font-size: 13px;
+            color: #c5df73;
+            margin-top: 30px;
+            border-top: 1px solid #dde3ea;
+            padding-top: 16px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { font-size: 20px; }
+            .question-text { font-size: 17px; }
+            .option { font-size: 14px; padding: 12px 16px; }
+            .nav-buttons { flex-direction: column; align-items: stretch; }
+            .btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>
+        🧠 FQN
+        <small>Neurociencias y Educación · 110 preguntas</small>
+    </h1>
+
+    <div class="stats">
+        <span>📌 <span id="currentIndexDisplay">1</span>/<span id="totalPreguntas">110</span></span>
+        <span>✅ Aciertos: <span class="aciertos" id="aciertosCount">0</span></span>
+        <span>❌ Fallos: <span class="fallos" id="fallosCount">0</span></span>
+        <span>🎯 % acierto: <span class="porcentaje" id="porcentajeAcierto">0%</span></span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Área de pregunta -->
+    <div id="questionArea">
+        <div class="question-header" id="questionCap">Capítulo</div>
+        <div class="question-text" id="questionText">Pregunta</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- Área de resultados finales -->
+    <div class="result-summary" id="resultSummary">
+        <h2>🎉 ¡Examen finalizado!</h2>
+        <div class="detail">Total preguntas: <strong>110</strong></div>
+        <div class="detail">✅ Aciertos: <span class="big-number aciertos" id="finalAciertos">0</span></div>
+        <div class="detail">❌ Fallos: <span class="big-number fallos" id="finalFallos">0</span></div>
+        <div class="detail">📊 Porcentaje de acierto: <strong id="finalPorcentaje">0%</strong></div>
+        <button class="btn btn-primary" style="margin-top: 20px;" onclick="reiniciarExamen()">🔄 Repetir examen</button>
+    </div>
+
+    <!-- Navegación -->
+    <div class="nav-buttons" id="navButtons">
+        <div>
+            <button class="btn btn-outline" id="prevBtn" onclick="cambiarPregunta(-1)">◀ Anterior</button>
+            <button class="btn btn-outline" id="nextBtn" onclick="cambiarPregunta(1)">Siguiente ▶</button>
+        </div>
+        <div>
+            <button class="btn btn-success" id="checkBtn" onclick="comprobarRespuesta()">✔ Comprobar</button>
+            <button class="btn btn-danger" onclick="reiniciarExamen()">🔄 Reiniciar</button>
+        </div>
+    </div>
+
+    <div class="copyright">
+        Preguntas basadas en "Neurociencias y Educación" · Marilina Rotger · Editorial Brujas, 2017
+    </div>
+</div>
+
+<script>
+    // ============ PREGUNTAS (extraídas del PDF) ============
+    const preguntas = [
+        // Capítulo 1: Cerebro Triuno
+        {"num":1,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Quién formuló la teoría del cerebro triuno?","opciones":["A) Daniel Goleman","B) Paul D. MacLean","C) Howard Gardner","D) Paul Ekman"],"respuesta":"B"},
+        {"num":2,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Cuáles son los tres sistemas que conforman el cerebro triuno, en orden evolutivo de más primitivo a más reciente?","opciones":["A) Reptiliano, racional, mamífero","B) Mamífero, reptiliano, racional","C) Reptiliano, mamífero, racional","D) Racional, mamífero, reptiliano"],"respuesta":"C"},
+        {"num":3,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Cuál es la función principal del cerebro reptiliano?","opciones":["A) Pensar y reflexionar","B) Procesar emociones y memorizar","C) Regular funciones básicas como el latido del corazón y la respiración","D) Planificar y organizar"],"respuesta":"C"},
+        {"num":4,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Qué característica NO pertenece al cerebro reptiliano?","opciones":["A) Sentido de territorialidad","B) Resistencia al cambio","C) Jerarquías sociales","D) Capacidad de planificación futura"],"respuesta":"D"},
+        {"num":5,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Cómo se denomina también al sistema límbico?","opciones":["A) Cerebro racional","B) Cerebro reptiliano","C) Cerebro emocional o mamífero","D) Neocorteza"],"respuesta":"C"},
+        {"num":6,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿En qué tiempo vive principalmente el sistema límbico?","opciones":["A) Solo en el presente","B) Solo en el futuro","C) En el pasado y presente","D) En el pasado, presente y futuro"],"respuesta":"C"},
+        {"num":7,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Cuáles son los dos módulos importantes dentro del sistema límbico?","opciones":["A) Tálamo y amígdala","B) Hipocampo y amígdala","C) Corteza y neocorteza","D) Hipocampo y tálamo"],"respuesta":"B"},
+        {"num":8,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Qué es el 'retraso genómico'?","opciones":["A) La falta de neuronas en el cerebro","B) El desfase entre nuestro genoma y el mundo artificial creado por el hombre","C) La pérdida de memoria con la edad","D) La resistencia del cerebro al aprendizaje"],"respuesta":"B"},
+        {"num":9,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Cuáles son las dos características más importantes del cerebro para adaptarse a nuevos contextos?","opciones":["A) Inteligencia y memoria","B) Atención y motivación","C) Plasticidad y supervivencia","D) Emoción y razón"],"respuesta":"C"},
+        {"num":10,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Qué es la neuroplasticidad?","opciones":["A) La capacidad del cerebro de aumentar su tamaño","B) El cambio en nuestro cerebro de acuerdo a cada pensamiento","C) La velocidad de procesamiento de información","D) La cantidad de neuronas que tenemos"],"respuesta":"B"},
+        {"num":11,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Cuáles son factores que FAVORECEN la neuroplasticidad?","opciones":["A) Mala nutrición y pocas horas de sueño","B) Actividad física, buena nutrición, descanso e interacción social","C) Hábitos tóxicos y poca actividad física","D) Aislamiento social y educación deficiente"],"respuesta":"B"},
+        {"num":12,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"¿Qué se necesita en el aprendizaje para que la conexión sináptica se consolide mejor?","opciones":["A) Silencio, quietud y repetición mecánica","B) Motivación, repetición de 7 a 10 frecuencias distintas, variedad y emoción","C) Memorización, pruebas frecuentes y premio","D) Tecnología, aislamiento y concentración"],"respuesta":"B"},
+        {"num":13,"cap":"Cap. 1 — Cerebro Triuno","pregunta":"La unidad básica del aprendizaje es:","opciones":["A) La sinapsis","B) El axón","C) La neurona","D) La dendrita"],"respuesta":"C"},
+        // Capítulo 2: Las Emociones
+        {"num":14,"cap":"Cap. 2 — Las Emociones","pregunta":"Según Paul Ekman, ¿cuántas emociones básicas tenemos los seres humanos?","opciones":["A) Cuatro","B) Cinco","C) Seis","D) Ocho"],"respuesta":"C"},
+        {"num":15,"cap":"Cap. 2 — Las Emociones","pregunta":"¿Cuáles son las seis emociones básicas según Paul Ekman?","opciones":["A) Amor, odio, miedo, alegría, tristeza y calma","B) Miedo, aversión, sorpresa, alegría, ira y tristeza","C) Miedo, felicidad, enojo, amor, sorpresa y disgusto","D) Ira, culpa, vergüenza, orgullo, alegría y miedo"],"respuesta":"B"},
+        {"num":16,"cap":"Cap. 2 — Las Emociones","pregunta":"De las seis emociones básicas, ¿cuántas son negativas?","opciones":["A) Dos","B) Tres","C) Cuatro","D) Cinco"],"respuesta":"C"},
+        {"num":17,"cap":"Cap. 2 — Las Emociones","pregunta":"¿En cuánto tiempo ocurren las emociones?","opciones":["A) En 1 segundo","B) En 125 milésimas de segundo (medio parpadeo)","C) En 3 segundos","D) En 500 milisegundos"],"respuesta":"B"},
+        {"num":18,"cap":"Cap. 2 — Las Emociones","pregunta":"¿En qué estructura cerebral se encuentran las emociones?","opciones":["A) En la neocorteza","B) En el cerebro reptiliano","C) En el sistema límbico o cerebro emocional","D) En el tronco encefálico"],"respuesta":"C"},
+        {"num":19,"cap":"Cap. 2 — Las Emociones","pregunta":"¿Cuál es la diferencia entre emoción y sentimiento?","opciones":["A) Son sinónimos que significan lo mismo","B) La emoción es inevitable y ocurre en milésimas de segundo; el sentimiento es opcional y se elige usando los lóbulos prefrontales","C) El sentimiento es más rápido que la emoción","D) La emoción se puede controlar pero el sentimiento no"],"respuesta":"B"},
+        {"num":20,"cap":"Cap. 2 — Las Emociones","pregunta":"¿Qué son las sensaciones?","opciones":["A) Sinónimo de emociones","B) Reacciones fisiológicas que se manifiestan en el cuerpo (sonrojo, palpitaciones, sudor) como respuesta a la emoción","C) Pensamientos racionales sobre las emociones","D) Recuerdos del pasado"],"respuesta":"B"},
+        {"num":21,"cap":"Cap. 2 — Las Emociones","pregunta":"Si un estudiante está en un estado emocional negativo, ¿qué efecto tiene en el aprendizaje?","opciones":["A) Motiva el aprendizaje","B) No tiene ningún efecto","C) Bloquea el aprendizaje","D) Mejora la concentración"],"respuesta":"C"},
+        {"num":22,"cap":"Cap. 2 — Las Emociones","pregunta":"¿Qué órgano realmente comanda todo lo relacionado con las emociones, sensaciones y sentimientos?","opciones":["A) El corazón","B) El estómago","C) El cerebro","D) Los pulmones"],"respuesta":"C"},
+        {"num":23,"cap":"Cap. 2 — Las Emociones","pregunta":"¿Qué estructuras del sistema límbico están involucradas con la memoria?","opciones":["A) Tálamo e hipotálamo","B) Amígdala e hipocampo","C) Corteza y neocorteza","D) Tronco y cerebelo"],"respuesta":"B"},
+        // Capítulo 3: La Amígdala
+        {"num":24,"cap":"Cap. 3 — La Amígdala","pregunta":"¿Cómo se denomina a la amígdala en el texto?","opciones":["A) El banco de la memoria racional","B) El banco de la memoria emocional","C) El centro del razonamiento","D) La glándula del estrés"],"respuesta":"B"},
+        {"num":25,"cap":"Cap. 3 — La Amígdala","pregunta":"¿Cuántas amígdalas tiene el cerebro humano?","opciones":["A) Una","B) Dos (derecha e izquierda)","C) Tres","D) Cuatro"],"respuesta":"B"},
+        {"num":26,"cap":"Cap. 3 — La Amígdala","pregunta":"¿Cuál es la función principal de la amígdala?","opciones":["A) Controlar el movimiento voluntario","B) La supervivencia: escapar de riesgos y recordar traumas","C) Regular el sueño y la alimentación","D) Producir neurotransmisores"],"respuesta":"B"},
+        {"num":27,"cap":"Cap. 3 — La Amígdala","pregunta":"¿Cómo responde la amígdala ante una situación amenazante?","opciones":["A) Por análisis y reflexión","B) Por fuga o lucha (ofensiva, defensiva o huída)","C) Por colaboración y negociación","D) Por curiosidad e investigación"],"respuesta":"B"},
+        {"num":28,"cap":"Cap. 3 — La Amígdala","pregunta":"¿Qué concepto introdujo Daniel Goleman relacionado con la amígdala?","opciones":["A) Inteligencia emocional","B) Plasticidad cerebral","C) Secuestro amigdalar","D) Neuroplasticidad positiva"],"respuesta":"C"},
+        {"num":29,"cap":"Cap. 3 — La Amígdala","pregunta":"¿Qué ocurre en el aula cuando las amígdalas de los niños se activan?","opciones":["A) Los niños aprenden mejor","B) Se cierra el paso de la información a los lóbulos prefrontales y el aprendizaje no se realiza","C) Los niños se concentran más","D) Se produce más dopamina"],"respuesta":"B"},
+        {"num":30,"cap":"Cap. 3 — La Amígdala","pregunta":"Para que la información llegue al cerebro racional, ¿qué debe ocurrir primero?","opciones":["A) Debe pasar directamente por la neocorteza","B) Debe pasar por las redes instintivas emocionales (cerebros reptiliano y mamífero)","C) Debe evitar el sistema límbico","D) Debe activar la corteza visual"],"respuesta":"B"},
+        {"num":31,"cap":"Cap. 3 — La Amígdala","pregunta":"La amígdala aprende mediante:","opciones":["A) Razonamiento lógico","B) Premios o castigos","C) Lectura y escritura","D) Análisis abstracto"],"respuesta":"B"},
+        {"num":32,"cap":"Cap. 3 — La Amígdala","pregunta":"¿Dónde se ubican las amígdalas en el cerebro?","opciones":["A) En la corteza cerebral","B) En el tronco encefálico","C) En la profundidad de los lóbulos temporales","D) En los lóbulos frontales"],"respuesta":"C"},
+        // Capítulo 4: Neurotransmisores
+        {"num":33,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿En qué año se confirmó que las neuronas se comunican mediante sustancias químicas?","opciones":["A) 1900","B) 1921","C) 1945","D) 1973"],"respuesta":"B"},
+        {"num":34,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Quién descubrió el primer neurotransmisor (acetilcolina)?","opciones":["A) Daniel Goleman","B) Paul MacLean","C) Otto Loewi","D) Timothy Bliss"],"respuesta":"C"},
+        {"num":35,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Cuáles son los tres neurotransmisores más importantes para el aprendizaje?","opciones":["A) Adrenalina, cortisol y melatonina","B) Dopamina, noradrenalina y serotonina","C) Acetilcolina, GABA y glutamato","D) Oxitocina, endorfina y serotonina"],"respuesta":"B"},
+        {"num":36,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Qué función cumple la dopamina?","opciones":["A) Genera estrés y estado de alerta","B) Regula las emociones placenteras y el mecanismo de reacción del cerebro","C) Produce sueño y descanso","D) Controla la presión arterial"],"respuesta":"B"},
+        {"num":37,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Qué siglas representan el 'Circuito de Recompensa' en el aprendizaje?","opciones":["A) DEA","B) DAN","C) DAS","D) DNS"],"respuesta":"C"},
+        {"num":38,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Qué representa cada letra del Circuito DAS?","opciones":["A) D=Datos, A=Atención, S=Síntesis","B) D=Dopamina, A=Adrenalina, S=Serotonina","C) D=Dopamina, A=Noradrenalina, S=Serotonina","D) D=Descanso, A=Actividad, S=Sueño"],"respuesta":"C"},
+        {"num":39,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Qué función cumple la noradrenalina?","opciones":["A) Produce sueño y relajación","B) Controla el enfoque mental, la atención y regula el estado de ánimo","C) Genera emociones negativas","D) Bloquea el aprendizaje"],"respuesta":"B"},
+        {"num":40,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Cuándo se activa el nivel de serotonina?","opciones":["A) Cuando hay estrés y ansiedad","B) Cuando en una situación de placer hemos obtenido el objetivo y logrado lo que se presentó como motivación","C) Durante el sueño profundo","D) Cuando hay amenaza o peligro"],"respuesta":"B"},
+        {"num":41,"cap":"Cap. 4 — Neurotransmisores","pregunta":"¿Cuál de estas actividades NO genera dopamina en los estudiantes según el texto?","opciones":["A) Alimentación saludable","B) Actividad física","C) Exámenes escritos estresantes","D) Trabajo en equipo"],"respuesta":"C"},
+        {"num":42,"cap":"Cap. 4 — Neurotransmisores","pregunta":"La dopamina es conocida como:","opciones":["A) La hormona del estrés","B) El neurotransmisor amigo del aprendizaje","C) La hormona del sueño","D) El inhibidor del aprendizaje"],"respuesta":"B"},
+        // Capítulo 5: El Aprendizaje
+        {"num":43,"cap":"Cap. 5 — El Aprendizaje","pregunta":"¿Cuántas neuronas tiene aproximadamente el cerebro humano?","opciones":["A) Un millón","B) Diez millones","C) Cien millones","D) Mil millones"],"respuesta":"C"},
+        {"num":44,"cap":"Cap. 5 — El Aprendizaje","pregunta":"¿Cuáles son los primeros años más importantes en la vida de un niño para consolidar aprendizajes?","opciones":["A) Los primeros 3 años","B) Los primeros 5 años","C) Los primeros 7 años","D) Los primeros 10 años"],"respuesta":"B"},
+        {"num":45,"cap":"Cap. 5 — El Aprendizaje","pregunta":"Howard Gardner identificó cuántas inteligencias múltiples?","opciones":["A) Cinco","B) Seis","C) Siete","D) Ocho"],"respuesta":"D"},
+        {"num":46,"cap":"Cap. 5 — El Aprendizaje","pregunta":"¿Qué tipo de inteligencia caracteriza a personas con alto manejo del lenguaje oral y escrito?","opciones":["A) Inteligencia lógico-matemática","B) Inteligencia lingüística","C) Inteligencia espacial","D) Inteligencia musical"],"respuesta":"B"},
+        {"num":47,"cap":"Cap. 5 — El Aprendizaje","pregunta":"¿Qué inteligencia caracteriza a personas hábiles para el deporte y el baile, que aprenden mejor haciendo cosas con el cuerpo?","opciones":["A) Espacial","B) Naturalista","C) Corporal-kinestésica","D) Interpersonal"],"respuesta":"C"},
+        {"num":48,"cap":"Cap. 5 — El Aprendizaje","pregunta":"¿Cuál de los siguientes dispositivos básicos de aprendizaje NO se menciona en el texto?","opciones":["A) Atención","B) Motivación","C) Creatividad","D) Memoria"],"respuesta":"C"},
+        {"num":49,"cap":"Cap. 5 — El Aprendizaje","pregunta":"¿Qué necesita el cerebro reptiliano para funcionar correctamente en los procesos de enseñanza-aprendizaje?","opciones":["A) Tecnología y pantallas","B) Oxígeno, rituales, sentido de pertenencia al grupo y seguridad","C) Premios y castigos","D) Silencio y aislamiento"],"respuesta":"B"},
+        {"num":50,"cap":"Cap. 5 — El Aprendizaje","pregunta":"¿Qué necesita el cerebro racional para funcionar correctamente en el aprendizaje?","opciones":["A) Rutina y repetición mecánica","B) Estar atraído por la novedad, desafíos, estímulos y motivación","C) Silencio total","D) Castigos y presión"],"respuesta":"B"},
+        {"num":51,"cap":"Cap. 5 — El Aprendizaje","pregunta":"La inteligencia interpersonal se caracteriza por:","opciones":["A) Ser introvertida y preferir trabajar sola","B) Ser extrovertida, sensible hacia los demás, con disposición para cooperar en equipo","C) Tener habilidades matemáticas avanzadas","D) Preferir la música y el arte"],"respuesta":"B"},
+        {"num":52,"cap":"Cap. 5 — El Aprendizaje","pregunta":"Según el texto, ¿qué es la motivación en el contexto del aprendizaje?","opciones":["A) Una recompensa externa al estudiante","B) Un conjunto de condiciones que hacen posible el aprendizaje; estado de excitabilidad óptima","C) Una calificación alta en el examen","D) La presión del docente sobre el alumno"],"respuesta":"B"},
+        // Capítulo 6: Atención y Memoria
+        {"num":53,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Quién recibió el Premio Nobel de Medicina en 1906 por su trabajo sobre la estructura del sistema nervioso?","opciones":["A) Donald Hebb","B) Timothy Bliss","C) Santiago Ramón y Cajal","D) Michael Posner"],"respuesta":"C"},
+        {"num":54,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué es la PLP (Potenciación a Largo Plazo)?","opciones":["A) Un tipo de pérdida de memoria","B) Una intensificación duradera de la transmisión de señales entre dos neuronas, resultante de la estimulación sincrónica","C) Un método de evaluación","D) Una técnica de relajación"],"respuesta":"B"},
+        {"num":55,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué es la DPL (Depresión a Largo Plazo)?","opciones":["A) Una enfermedad mental","B) El proceso por el que las neuronas pierden su conexión debilitándose la red neuronal por desuso","C) Un tipo de evaluación negativa","D) El efecto del estrés en el aula"],"respuesta":"B"},
+        {"num":56,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Cuáles son los dos tipos de atención según el psicólogo Michael Posner?","opciones":["A) Visual y auditiva","B) Espontánea y voluntaria","C) Interna y externa","D) Rápida y lenta"],"respuesta":"B"},
+        {"num":57,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué es el estado UPTIME en los períodos atencionales?","opciones":["A) El estado ideal para reflexionar con diálogo interno","B) El estado ideal para atender, donde todos los sentidos están alertas y no existe diálogo interno","C) El estado de sueño y descanso","D) El estado de estrés y nerviosismo"],"respuesta":"B"},
+        {"num":58,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Cuánto tiempo dura el UPTIME en estudiantes de nivel secundario?","opciones":["A) Entre 5 y 8 minutos","B) Entre 8 y 12 minutos","C) Entre 12 y 15 minutos","D) Entre 15 y 18 minutos"],"respuesta":"C"},
+        {"num":59,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Cuánto dura el UPTIME en personas mayores de 18 años?","opciones":["A) Entre 5 y 8 minutos","B) Entre 8 y 12 minutos","C) Entre 12 y 15 minutos","D) Entre 15 y 18 minutos"],"respuesta":"D"},
+        {"num":60,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué tipo de memoria almacena información de manera inicial y momentánea a través de los sentidos, en milisegundos?","opciones":["A) Memoria a largo plazo","B) Memoria de trabajo","C) Memoria sensorial o inmediata","D) Memoria implícita"],"respuesta":"C"},
+        {"num":61,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué tipo de memoria implícita guarda esquemas de procedimientos automáticos sin intervención de la conciencia?","opciones":["A) Memoria episódica","B) Memoria semántica","C) Memoria declarativa","D) Memoria procedimental"],"respuesta":"D"},
+        {"num":62,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué hormona secreta la amígdala ante situaciones de estrés?","opciones":["A) Dopamina","B) Serotonina","C) Cortisol (hormona del estrés)","D) Melatonina"],"respuesta":"C"},
+        {"num":63,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué es el SARA?","opciones":["A) Sistema Activador Reticular Ascendente, que determina la velocidad y tipo de información que pasa al sistema límbico","B) Un tipo de evaluación asertiva","C) Una estrategia para nivelar emociones","D) Una estructura de la amígdala"],"respuesta":"A"},
+        {"num":64,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Cuál es la diferencia entre aprendizaje superficial, profundo y estratégico?","opciones":["A) Se refieren a la velocidad del aprendizaje","B) El superficial reproduce contenido pasivamente; el profundo construye comprensión; el estratégico aplica lo aprendido a vivencias concretas","C) Corresponden a las etapas de edad del estudiante","D) Son tipos de evaluación"],"respuesta":"B"},
+        {"num":65,"cap":"Cap. 6 — Atención y Memoria","pregunta":"¿Qué estructura cerebral almacena la memoria a largo plazo y la traslada gradualmente a la corteza?","opciones":["A) La amígdala","B) El tálamo","C) El hipocampo","D) El tronco cerebral"],"respuesta":"C"},
+        // Capítulo 7: Inteligencia Emocional
+        {"num":66,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"¿Cómo define Daniel Goleman la inteligencia emocional?","opciones":["A) La capacidad de memorizar grandes cantidades de información","B) La capacidad de reconocer los sentimientos propios y ajenos, motivarnos y saber manejar nuestras emociones","C) La habilidad para resolver problemas matemáticos","D) La inteligencia medida por el coeficiente intelectual"],"respuesta":"B"},
+        {"num":67,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"¿En torno a cuántas capacidades se organiza la inteligencia emocional?","opciones":["A) Tres","B) Cuatro","C) Cinco","D) Seis"],"respuesta":"C"},
+        {"num":68,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"¿Cuáles son las cinco capacidades de la inteligencia emocional?","opciones":["A) Memoria, atención, motivación, creatividad y lógica","B) Autoconciencia, autorregulación, motivación, empatía y habilidades sociales","C) Ira, miedo, alegría, tristeza y sorpresa","D) Inteligencia verbal, matemática, musical, espacial y naturalista"],"respuesta":"B"},
+        {"num":69,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"¿Cuál es la diferencia entre emociones primarias y secundarias?","opciones":["A) Las primarias son de adultos y las secundarias de niños","B) Las primarias son las 6 básicas de supervivencia; las secundarias surgen como consecuencia de las primarias","C) Las primarias son positivas y las secundarias negativas","D) No hay diferencia entre ellas"],"respuesta":"B"},
+        {"num":70,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"Según el texto, la depresión es una emoción secundaria de:","opciones":["A) La ira","B) El miedo","C) La tristeza","D) La aversión"],"respuesta":"C"},
+        {"num":71,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"La violencia es una emoción secundaria de:","opciones":["A) La tristeza","B) El miedo","C) La alegría","D) La ira"],"respuesta":"D"},
+        {"num":72,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"La inseguridad es una emoción secundaria de:","opciones":["A) La tristeza","B) El miedo","C) La ira","D) La sorpresa"],"respuesta":"B"},
+        {"num":73,"cap":"Cap. 7 — Inteligencia Emocional","pregunta":"¿Qué afirma el texto sobre la inteligencia emocional como rasgo o habilidad?","opciones":["A) Es un rasgo innato que no se puede desarrollar","B) Es una habilidad que se puede aprender","C) Solo se puede desarrollar en la infancia","D) Solo algunos individuos tienen esta capacidad"],"respuesta":"B"},
+        // Capítulo 8: IE en la Escuela
+        {"num":74,"cap":"Cap. 8 — IE en la Escuela","pregunta":"¿Cómo describe el texto la situación actual del sistema educativo?","opciones":["A) Sistema del siglo XXI con docentes y alumnos modernos","B) Sistema educativo del siglo XIX, con docentes del siglo XX y alumnos del siglo XXI","C) Sistema actualizado y eficiente","D) Sistema que satisface todas las necesidades estudiantiles"],"respuesta":"B"},
+        {"num":75,"cap":"Cap. 8 — IE en la Escuela","pregunta":"¿Qué responsabilidad tiene el docente actualmente en el aula?","opciones":["A) Solo desarrollar los contenidos académicos","B) Abordar tanto lo académico como lo socio-afectivo","C) Únicamente evaluar los conocimientos cognitivos","D) Preparar a los alumnos para los exámenes"],"respuesta":"B"},
+        {"num":76,"cap":"Cap. 8 — IE en la Escuela","pregunta":"¿Qué se recomienda que los docentes hagan para trabajar la IE en la escuela?","opciones":["A) Ignorar las emociones y centrarse en lo cognitivo","B) Capacitarse en neurociencias, trabajar empatía, motivación, auto-conocimiento y evitar el estrés","C) Aumentar la cantidad de exámenes","D) Reducir el tiempo de clases"],"respuesta":"B"},
+        {"num":77,"cap":"Cap. 8 — IE en la Escuela","pregunta":"¿Por qué las instancias evaluativas formales (prueba escrita) pueden ser problemáticas?","opciones":["A) Son muy largas y aburridas","B) Generan emociones negativas que bloquean los aprendizajes","C) Los alumnos no las entienden","D) Requieren demasiado tiempo de corrección"],"respuesta":"B"},
+        // Capítulo 9: Estrategias para Nivelar Emociones
+        {"num":78,"cap":"Cap. 9 — Estrategias para Nivelar Emociones","pregunta":"¿En qué consiste el 'Panel de la Emoción'?","opciones":["A) Una pizarra donde el docente escribe las reglas de la clase","B) Los estudiantes diseñan emoticones, eligen el que representa su emoción del día y lo cuelgan; luego debaten el clima del aula","C) Un sistema de puntos para premiar el buen comportamiento","D) Una evaluación escrita sobre las emociones"],"respuesta":"B"},
+        {"num":79,"cap":"Cap. 9 — Estrategias para Nivelar Emociones","pregunta":"¿Qué es el 'Botiquín de Primeros Auxilios Emocionales'?","opciones":["A) Un kit médico para atender lesiones físicas en el aula","B) Una estrategia para registrar alumnos con síntomas fisiológicos que somatizando emociones, con recursos simbólicos como 'caramelos quita angustias' o 'spray anti-miedos'","C) Un sistema de castigos y recompensas","D) Una caja con materiales de arte"],"respuesta":"B"},
+        {"num":80,"cap":"Cap. 9 — Estrategias para Nivelar Emociones","pregunta":"¿Qué son los 'Recreos Cerebrales o Neuro-Acción'?","opciones":["A) El tiempo libre entre clases","B) Pausas de diez o quince segundos cada veinte minutos con movimiento o humor para oxigenar el cerebro y despertar dopamina","C) Actividades de lectura silenciosa","D) Juegos de computadora"],"respuesta":"B"},
+        {"num":81,"cap":"Cap. 9 — Estrategias para Nivelar Emociones","pregunta":"¿Qué habilidad de la inteligencia emocional despierta principalmente la estrategia de las 'Cartas que Emocionan'?","opciones":["A) Autorregulación","B) Autoconciencia","C) Empatía","D) Motivación"],"respuesta":"C"},
+        {"num":82,"cap":"Cap. 9 — Estrategias para Nivelar Emociones","pregunta":"¿Cuánto tiempo dura aproximadamente la atención sostenida de un adulto?","opciones":["A) 5 minutos","B) 10 minutos","C) 18 minutos","D) 30 minutos"],"respuesta":"C"},
+        {"num":83,"cap":"Cap. 9 — Estrategias para Nivelar Emociones","pregunta":"¿Qué efecto produce la técnica de los abrazos en los estudiantes?","opciones":["A) Genera cortisol y estrés","B) Libera dopamina, genera emociones positivas y fomenta el entusiasmo","C) Produce apatía y cansancio","D) No tiene ningún efecto comprobado"],"respuesta":"B"},
+        {"num":84,"cap":"Cap. 9 — Estrategias para Nivelar Emociones","pregunta":"La estrategia de 'Palabras Positivas' se repite cada cuánto tiempo para que los alumnos desarrollen la palabra positiva que no pudieron reconocer?","opciones":["A) Cada semana","B) Cada quince días","C) Cada mes","D) Cada trimestre"],"respuesta":"B"},
+        // Capítulo 10: Aula con Cerebro
+        {"num":85,"cap":"Cap. 10 — Aula con Cerebro","pregunta":"¿Cuántas veces se recomienda repetir con novedad un tema para pasar de la memoria de trabajo a la memoria a largo plazo?","opciones":["A) Al menos 3 veces","B) Al menos 5 veces","C) Al menos 7 veces","D) Al menos 10 veces"],"respuesta":"C"},
+        {"num":86,"cap":"Cap. 10 — Aula con Cerebro","pregunta":"¿Por qué es recomendable que los alumnos tengan agua en el aula?","opciones":["A) Porque es un derecho básico","B) Porque la hidratación mejora el estado de ánimo, la memoria y la concentración, favoreciendo el funcionamiento del cerebro","C) Para evitar que salgan al baño","D) Porque el agua calma la ansiedad"],"respuesta":"B"},
+        {"num":87,"cap":"Cap. 10 — Aula con Cerebro","pregunta":"Si el aula no tiene buena luz, ¿qué neurotransmisor se activa provocando sueño?","opciones":["A) Dopamina","B) Serotonina","C) Melatonina","D) Noradrenalina"],"respuesta":"C"},
+        {"num":88,"cap":"Cap. 10 — Aula con Cerebro","pregunta":"¿Qué significa VAK en estilos de aprendizaje?","opciones":["A) Verbal, Abstracto, Kinestésico","B) Visual, Auditivo, Kinestésico","C) Verbal, Activo, Kinestésico","D) Visual, Analítico, Conocimiento"],"respuesta":"B"},
+        {"num":89,"cap":"Cap. 10 — Aula con Cerebro","pregunta":"¿Por qué se recomienda variar la disposición de los bancos en el aula?","opciones":["A) Para que el docente controle mejor a los alumnos","B) Porque al cambiar escenarios el cerebro se oxigena, nos motivamos, despertamos dopamina y esto favorece el aprendizaje","C) Para ahorrar espacio","D) Por razones de seguridad"],"respuesta":"B"},
+        {"num":90,"cap":"Cap. 10 — Aula con Cerebro","pregunta":"¿Qué es la PNL mencionada en el capítulo del aula con cerebro?","opciones":["A) Programa de Nuevas Lecturas","B) Programación Neurolingüística","C) Plan Nacional de Lectura","D) Procesamiento Neurológico del Lenguaje"],"respuesta":"B"},
+        {"num":91,"cap":"Cap. 10 — Aula con Cerebro","pregunta":"¿Qué tipo de colores se recomienda para las paredes de las aulas?","opciones":["A) Colores fuertes e intensos","B) Colores cálidos (los intensos para resaltar contenidos)","C) Colores fríos y oscuros","D) Blanco únicamente"],"respuesta":"B"},
+        // Capítulo 11: Evaluación Asertiva
+        {"num":92,"cap":"Cap. 11 — Evaluación Asertiva","pregunta":"¿Qué genera en los alumnos la instancia de evaluación tradicional, según el texto?","opciones":["A) Alegría y motivación","B) Estrés, ya que perciben al examen como situación amenazante","C) Indiferencia y apatía","D) Curiosidad y ganas de aprender"],"respuesta":"B"},
+        {"num":93,"cap":"Cap. 11 — Evaluación Asertiva","pregunta":"¿En qué consiste la técnica de evaluación 'Bollo de papel'?","opciones":["A) Los alumnos arrojan papeles al docente como protesta","B) Cada alumno escribe una idea del tema, hace un bollo y lo arroja; otro alumno lo toma al azar y lee lo escrito","C) El docente hace bollos con los exámenes incorrectos","D) Es una técnica de relajación"],"respuesta":"B"},
+        {"num":94,"cap":"Cap. 11 — Evaluación Asertiva","pregunta":"¿Qué consejo se da a los alumnos sobre el sueño antes de un examen?","opciones":["A) Estudiar toda la noche es lo más efectivo","B) Estudiar e ir a dormir es más efectivo que estudiar una noche entera, pues el cerebro está más activo mientras duerme","C) Evitar dormir el día anterior","D) Dormir es un desperdicio de tiempo de estudio"],"respuesta":"B"},
+        {"num":95,"cap":"Cap. 11 — Evaluación Asertiva","pregunta":"¿Cómo propone el texto que debe entenderse la evaluación?","opciones":["A) Como una instancia de selección y eliminación","B) Como un proceso de diálogo, comprensión y mejora","C) Como el único indicador del éxito escolar","D) Como una competencia entre alumnos"],"respuesta":"B"},
+        {"num":96,"cap":"Cap. 11 — Evaluación Asertiva","pregunta":"En la dinámica 'A pregunta, B responde y Z corrige', ¿qué hacen los estudiantes primero?","opciones":["A) Responden preguntas del docente","B) Se asigna una letra a cada alumno y escriben una pregunta sobre el tema trabajado","C) Corrigen las pruebas del compañero","D) Presentan una exposición oral"],"respuesta":"B"},
+        {"num":97,"cap":"Cap. 11 — Evaluación Asertiva","pregunta":"¿Cuántos segundos da el docente en la técnica 'Cinco Segundos' para que los alumnos respondan?","opciones":["A) 3 segundos","B) 5 segundos","C) 10 segundos","D) 30 segundos"],"respuesta":"B"},
+        {"num":98,"cap":"Cap. 11 — Evaluación Asertiva","pregunta":"¿Qué tipo de respuestas son aconsejables en la técnica 'Cinco Segundos'?","opciones":["A) Respuestas de desarrollo largo","B) Verdadero o falso, sí o no","C) Ensayos de 3 párrafos","D) Dibujos o esquemas"],"respuesta":"B"},
+        // Capítulo 12: Entrenar la Atención
+        {"num":99,"cap":"Cap. 12 — Entrenar la Atención","pregunta":"¿Cuántos ejercicios para entrenar la atención propone el capítulo 12?","opciones":["A) 5 ejercicios","B) 6 ejercicios","C) 8 ejercicios","D) 10 ejercicios"],"respuesta":"C"},
+        {"num":100,"cap":"Cap. 12 — Entrenar la Atención","pregunta":"¿Qué trabaja el ejercicio de 'encontrar las diferencias entre dos dibujos prácticamente idénticos'?","opciones":["A) La memoria a largo plazo","B) La atención selectiva al distinguir estímulos similares","C) La inteligencia lógico-matemática","D) La creatividad e imaginación"],"respuesta":"B"},
+        {"num":101,"cap":"Cap. 12 — Entrenar la Atención","pregunta":"¿En qué consiste el ejercicio de 'la fotografía mental' para entrenar la atención?","opciones":["A) Tomar fotografías con la cámara del celular","B) Observar un objeto minuciosamente, luego cerrar los ojos e intentar recrearlo en la mente con todos los detalles","C) Dibujar objetos de memoria","D) Ver fotografías y describir lo que se ve"],"respuesta":"B"},
+        {"num":102,"cap":"Cap. 12 — Entrenar la Atención","pregunta":"¿Cómo define el texto al docente en relación con la atención?","opciones":["A) Transmisor de conocimientos","B) Diseñador del aprendizaje y entrenador de la atención","C) Evaluador y calificador","D) Vigilante del comportamiento"],"respuesta":"B"},
+        // Preguntas Integradoras
+        {"num":103,"cap":"Integrador","pregunta":"¿Qué frase de Aristóteles se cita en el capítulo sobre las emociones?","opciones":["A) 'El cerebro no es un vaso por llenar, sino una lámpara por encender'","B) 'Educar la mente sin educar el corazón, no es educar nada en absoluto'","C) 'El aprendizaje es experiencia, todo lo demás es información'","D) 'El verdadero arte de la memoria es el arte de la atención'"],"respuesta":"B"},
+        {"num":104,"cap":"Integrador","pregunta":"¿Cuál de las siguientes frases resume la propuesta central del libro?","opciones":["A) La evaluación escrita es el mejor indicador del aprendizaje","B) Las emociones deben ignorarse para que el aprendizaje sea puramente cognitivo","C) Trabajar las emociones y nivelar los estados emocionales es indispensable para que el aprendizaje llegue al cerebro racional","D) La tecnología reemplaza al docente en el aula moderna"],"respuesta":"C"},
+        {"num":105,"cap":"Integrador","pregunta":"¿Qué relación existe entre motivar y mover según el texto?","opciones":["A) No hay ninguna relación","B) Motivar es movimiento: hace mover a los estudiantes para aprender, despertando la acción para que el aprendizaje se concrete","C) Motivar es memorizar","D) Motivar significa premiar"],"respuesta":"B"},
+        {"num":106,"cap":"Integrador","pregunta":"El texto afirma que el éxito pertenece a quienes:","opciones":["A) Acumulan mayor conocimiento académico","B) Tienen el coeficiente intelectual más alto","C) Son emocionalmente inteligentes, con control de impulsos, empatía, perseverancia y motivación","D) Tienen más años de escolaridad"],"respuesta":"C"},
+        {"num":107,"cap":"Integrador","pregunta":"¿Qué plantea el texto sobre la frase 'todos somos inteligentes para algo'?","opciones":["A) Es un mito sin sustento científico","B) Solo aplica a los alumnos con altas capacidades","C) El desafío del buen educador es ayudar al estudiante a descubrir su talento","D) Solo aplica si el alumno tiene una inteligencia dominante"],"respuesta":"C"},
+        {"num":108,"cap":"Integrador","pregunta":"Según la neurociencia, enseñar con emoción favorece el aprendizaje porque:","opciones":["A) Las emociones distraen y el cerebro aprende mejor sin ellas","B) La memoria emocional no se olvida y la memoria motora tampoco","C) Los alumnos aprenden más rápido cuando están ansiosos","D) Las emociones activan únicamente el cerebro reptiliano"],"respuesta":"B"},
+        {"num":109,"cap":"Integrador","pregunta":"¿Por qué se recomienda anticipar los contenidos de la clase?","opciones":["A) Para que los alumnos lleguen ya estudiados","B) Para que el docente no tenga que improvisar","C) Porque anticipar los contenidos relaja al cerebro, baja la ansiedad y prepara a los estudiantes","D) Por obligación del reglamento escolar"],"respuesta":"C"},
+        {"num":110,"cap":"Integrador","pregunta":"El 'pensamiento rumiante' que menciona el texto se refiere a:","opciones":["A) Una forma de aprendizaje profundo","B) Un tipo de pensamiento que genera ansiedad, tristeza e impide disfrutar momentos, donde imaginamos más que la realidad","C) Una técnica de meditación","D) Un proceso cognitivo de reflexión productiva"],"respuesta":"B"}
+    ];
+
+    // ============ LÓGICA DEL SIMULACRO ============
+    let currentIndex = 0;
+    let respuestasUsuario = []; // Guarda la opción seleccionada (letra) para cada pregunta, o null
+    let aciertos = 0;
+    let fallos = 0;
+    let examinado = false; // true cuando se ha pulsado "comprobar" en la pregunta actual
+
+    const total = preguntas.length;
+    document.getElementById('totalPreguntas').textContent = total;
+
+    function renderPregunta() {
+        const p = preguntas[currentIndex];
+        document.getElementById('questionCap').textContent = p.cap;
+        document.getElementById('questionText').textContent = `${p.num}. ${p.pregunta}`;
+        document.getElementById('currentIndexDisplay').textContent = currentIndex + 1;
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        const letras = ['A', 'B', 'C', 'D'];
+        p.opciones.forEach((texto, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.dataset.index = idx;
+            div.dataset.letra = letras[idx];
+            div.innerHTML = `<span class="letter">${letras[idx]}</span><span>${texto}</span>`;
+            div.addEventListener('click', () => seleccionarOpcion(idx));
+            container.appendChild(div);
+        });
+
+        // Restaurar selección anterior si existe
+        const seleccion = respuestasUsuario[currentIndex];
+        if (seleccion) {
+            const opciones = container.querySelectorAll('.option');
+            opciones.forEach(el => {
+                if (el.dataset.letra === seleccion) {
+                    el.classList.add('selected');
+                }
+            });
+        }
+
+        // Ocultar feedback y habilitar opciones si no se ha comprobado aún
+        const feedback = document.getElementById('feedback');
+        feedback.className = 'feedback';
+        feedback.style.display = 'none';
+        examinado = false;
+
+        // Habilitar todas las opciones (quitar disabled)
+        document.querySelectorAll('.option').forEach(el => el.classList.remove('disabled', 'correct', 'wrong'));
+
+        // Actualizar botón comprobar
+        document.getElementById('checkBtn').disabled = false;
+        document.getElementById('checkBtn').textContent = '✔ Comprobar';
+
+        // Actualizar progreso
+        document.getElementById('progressFill').style.width = ((currentIndex + 1) / total * 100) + '%';
+
+        // Actualizar estadísticas
+        actualizarEstadisticas();
+
+        // Scroll suave al inicio de la pregunta
+        document.getElementById('questionArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function seleccionarOpcion(idx) {
+        if (examinado) return; // no permitir cambiar si ya se comprobó
+
+        const container = document.getElementById('optionsContainer');
+        const opciones = container.querySelectorAll('.option');
+        // Quitar selección anterior
+        opciones.forEach(el => el.classList.remove('selected'));
+        // Marcar la seleccionada
+        opciones[idx].classList.add('selected');
+        const letra = opciones[idx].dataset.letra;
+        respuestasUsuario[currentIndex] = letra;
+
+        // Ocultar feedback si estaba visible
+        const feedback = document.getElementById('feedback');
+        feedback.className = 'feedback';
+        feedback.style.display = 'none';
+    }
+
+    function comprobarRespuesta() {
+        if (examinado) return;
+
+        const seleccion = respuestasUsuario[currentIndex];
+        if (!seleccion) {
+            alert('Por favor, selecciona una opción antes de comprobar.');
+            return;
+        }
+
+        const p = preguntas[currentIndex];
+        const correcta = p.respuesta;
+        const esAcierto = (seleccion === correcta);
+
+        // Marcar opciones
+        const container = document.getElementById('optionsContainer');
+        const opciones = container.querySelectorAll('.option');
+        opciones.forEach(el => {
+            el.classList.add('disabled');
+            const letra = el.dataset.letra;
+            if (letra === correcta) el.classList.add('correct');
+            if (letra === seleccion && !esAcierto) el.classList.add('wrong');
+        });
+
+        // Mostrar feedback
+        const feedback = document.getElementById('feedback');
+        feedback.style.display = 'block';
+        if (esAcierto) {
+            feedback.className = 'feedback acierto';
+            feedback.innerHTML = '✅ ¡Correcto!';
+            aciertos++;
+        } else {
+            feedback.className = 'feedback fallo';
+            feedback.innerHTML = `❌ Incorrecto. La respuesta correcta es: <strong>${correcta}</strong>`;
+            fallos++;
+        }
+
+        examinado = true;
+        document.getElementById('checkBtn').disabled = true;
+        document.getElementById('checkBtn').textContent = '✔ Ya comprobado';
+
+        actualizarEstadisticas();
+
+        // Si es la última pregunta, mostrar resumen
+        if (currentIndex === total - 1) {
+            setTimeout(mostrarResultados, 600);
+        }
+    }
+
+    function cambiarPregunta(delta) {
+        const nuevo = currentIndex + delta;
+        if (nuevo < 0 || nuevo >= total) return;
+        currentIndex = nuevo;
+        renderPregunta();
+    }
+
+    function actualizarEstadisticas() {
+        document.getElementById('aciertosCount').textContent = aciertos;
+        document.getElementById('fallosCount').textContent = fallos;
+        const totalResp = aciertos + fallos;
+        const porcentaje = totalResp > 0 ? Math.round((aciertos / totalResp) * 100) : 0;
+        document.getElementById('porcentajeAcierto').textContent = porcentaje + '%';
+    }
+
+    function mostrarResultados() {
+        document.getElementById('questionArea').style.display = 'none';
+        document.getElementById('navButtons').style.display = 'none';
+        document.getElementById('resultSummary').style.display = 'block';
+        document.getElementById('finalAciertos').textContent = aciertos;
+        document.getElementById('finalFallos').textContent = fallos;
+        const totalResp = aciertos + fallos;
+        const porcentaje = totalResp > 0 ? Math.round((aciertos / totalResp) * 100) : 0;
+        document.getElementById('finalPorcentaje').textContent = porcentaje + '%';
+        document.getElementById('progressFill').style.width = '100%';
+    }
+
+    function reiniciarExamen() {
+        currentIndex = 0;
+        respuestasUsuario = new Array(total).fill(null);
+        aciertos = 0;
+        fallos = 0;
+        examinado = false;
+
+        document.getElementById('questionArea').style.display = 'block';
+        document.getElementById('navButtons').style.display = 'flex';
+        document.getElementById('resultSummary').style.display = 'none';
+
+        renderPregunta();
+    }
+
+    // Inicializar
+    respuestasUsuario = new Array(total).fill(null);
+    renderPregunta();
+
+    // Eventos de teclado (flechas)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' && currentIndex > 0) cambiarPregunta(-1);
+        if (e.key === 'ArrowRight' && currentIndex < total - 1) cambiarPregunta(1);
+        if (e.key === 'Enter') comprobarRespuesta();
+    });
+</script>
+</body>
+</html>
